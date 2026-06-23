@@ -12,8 +12,6 @@ This repository contains the MATLAB code used to constrain landscape evolution m
 
 The code fits diffusive (D) and advective (K) erosion parameters by regressing modeled catchment-scale erosion rates against sediment-based erosion rates derived from radiocarbon-dated lake sediment cores.
 
-A companion repository for the Delta Junction Cluster (DJC) is maintained separately.
-
 ---
 
 ## Study Area
