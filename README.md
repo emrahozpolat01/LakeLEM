@@ -73,11 +73,11 @@ DEM data are derived from ArcticDEM v4.1 (Porter et al., 2023): https://doi.org/
 
 ## Funding
 
-This research was supported by NSF Grant No. 1841400 to E. Shelef and M. Abbott. Additional support for E. Özpolat was provided by a GSA Graduate Student Research Grant and the Andrew Slater Memorial Award from the U.S. Permafrost Association.
+This research was supported by NSF Grant No. 1841400 to E. Shelef and M. Abbott. Additional support for E. Özpolat was provided by a GSA Graduate Student Research Grant.
 
 ---
 
 ## Contact
 
-Emrah Özpolat — emrahozpolat@pitt.edu, emrhozpolat@gmail.com 
+Emrah Özpolat — emrahozpolat@pitt.edu
 Department of Geology and Environmental Science, University of Pittsburgh
