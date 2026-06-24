@@ -1,6 +1,7 @@
 function site_params = buildSiteParams_Toolik()
 
-site_params.csv_dir = '/Users/emrah/Desktop/Code_05032026_claude_deconstruct/Toolik/';
+site_params.csv_dir = fileparts(mfilename('fullpath'));
+site_params.csv_dir = [site_params.csv_dir, '/'];
 
 site_params.csv_fnames = { ...
     'Firstday_lake_sediment', ...
