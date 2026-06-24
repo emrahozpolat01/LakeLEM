@@ -9,7 +9,9 @@
 %   3. Compute modelled sum terms (sumAmsn, sumC) used in Eq. 8
 %   4. Compute sediment-based erosion rates from LOI data (Eq. 5-6)
 %   5. Fit LEM parameters K, D, c0 via weighted regression (Eq. 8)
+%   5b. Fit D-only model
 %   6. Plot results (modelled vs observed, parameter bars)
+%   6b. Plot D-only results
 %
 % Requires: TopoToolbox v2, Image Processing Toolbox
 %
@@ -49,6 +51,15 @@ if isempty(k_best) || isempty(j_best)
     fprintf('Auto-selected best fit: k=%d, j=%d (R2=%.3f)\n', ...
         k_best, j_best, R2(k_best, j_best));
 end
+%% ---- Step 5b: Fit D-only model -----------------------------------------
+[D_only, R2_only, AR2_only, Pv_only, RMSE_only, Conf_only, Ers_only, B_only] = ...
+    fitErosionModel_Donly(sumC, y, Xcoeff, Measured_err, radius_m);
+% Auto-select best-fit index for D-only model
+[~, j_best_only] = max(R2_only);
+fprintf('D-only best fit: j=%d (R2=%.3f)\n', j_best_only, R2_only(j_best_only));
 %% ---- Step 6: Plot results ----------------------------------------------
 plotResults(Ers, y, K, D, c0, Conf, Measured_err, Pv, ...
     lake_names_v, radius_m, k_best, j_best);
+%% ---- Step 6b: Plot D-only results --------------------------------------
+plotResults_Donly(Ers_only, y, D_only, R2_only, Conf_only, Measured_err, Pv_only, ...
+    lake_names_v, radius_m, j_best_only);
