@@ -1,41 +1,38 @@
-function plotResults(Ers, y, K, D, c0, Conf, Measured_err, ...
+function plotResults(Ers, y, K, D, c0, Conf, Measured_err, Pv, ...
     lake_names_v, radius_m, k_best, j_best)
 % plotResults  Produce publication-quality figures:
-%   Fig 1 – Modelled vs observed erosion rates with regression line,
-%            confidence band, per-lake markers, and error bars.
-%   Fig 2 – Best-fit D, K, c0 coefficients with 90% confidence intervals.
-%
-%   plotResults(Ers, y, K, D, c0, Conf, Measured_err, ...
-%       lake_names_v, radius_m, k_best, j_best)
+%   Fig 1 - Modelled vs observed erosion rates with regression line,
+%            confidence band, 1:1 reference line, per-lake markers, error bars.
+%   Fig 2 - Best-fit D, K, c0 coefficients with 90% confidence intervals.
 %
 %   Inputs
-%     Ers          - 6×R cell of N×1 modelled erosion rates
-%     y            - N×1 observed erosion rates (g m^-2 yr^-1)
-%     K, D, c0     - 6×R coefficient matrices
-%     Conf         - 6×R cell of 90% CI matrices (3×2)
-%     Measured_err - 1×N observed uncertainties
-%     lake_names_v - 1×N cell of lake name strings
-%     radius_m     - 1×R filter radius vector (pixels)
+%     Ers          - 6xR cell of Nx1 modelled erosion rates
+%     y            - Nx1 observed erosion rates (g m^-2 yr^-1)
+%     K, D, c0     - 6xR coefficient matrices
+%     Conf         - 6xR cell of 90% CI matrices (3x2)
+%     Measured_err - 1xN observed uncertainties
+%     Pv           - 6xR matrix of overall model p-values
+%     lake_names_v - 1xN cell of lake name strings
+%     radius_m     - 1xR filter radius vector (pixels)
 %     k_best       - combination index to plot
 %     j_best       - radius index to plot
 
-Ers_best = Ers{k_best, j_best};   % N×1 modelled at best-fit combination
+Ers_best = Ers{k_best, j_best};
 
 %% ---- Compute std of modelled rates across all combinations -------------
 
-all_Ers      = cat(2, Ers{:});    % N × (6×R) matrix
-Mod_StdDev   = std(all_Ers, 0, 2);
+all_Ers    = cat(2, Ers{:});
+Mod_StdDev = std(all_Ers, 0, 2);
 
 %% ---- Figure 1: Modelled vs observed ------------------------------------
 
-scale = 1;   % values already in g m^-2 yr^-1
+scale = 1;
 Ers_g = Ers_best * scale;
-y_g   = y       * scale;
+y_g   = y        * scale;
 
-% Fit a regression line through the plotted combination for annotation
 mdl2 = fitlm(Ers_g, y_g, 'weights', 1./(Measured_err(:).^2));
 r2   = mdl2.Rsquared.Ordinary;
-pval = mdl2.Coefficients.pValue(2);
+pval = Pv(k_best, j_best);
 
 fig1 = figure('Color','w','Units','centimeters','Position',[4 4 10 10]);
 hold on;
@@ -51,16 +48,16 @@ axis square;
 xfit = linspace(0, max(Ers_g) * 1.05, 200)';
 [yfit, yci] = predict(mdl2, xfit, 'Prediction','curve','Alpha',0.1);
 
-% 90% confidence band
-fill([xfit; flipud(xfit)], [yci(:,1); flipud(yci(:,2))], ...
-    [0.8 0.8 0.8], 'FaceAlpha',0.35, 'EdgeColor','none');
+h_ci = fill([xfit; flipud(xfit)], [yci(:,1); flipud(yci(:,2))], ...
+    [0.8 0.8 0.8], 'FaceAlpha',0.35, 'EdgeColor','none', ...
+    'DisplayName','90% CI');
 
-% Regression line
-plot(xfit, yfit, '-', 'Color',[0.1 0.1 0.1], 'LineWidth',1.5);
+h_reg = plot(xfit, yfit, '-', 'Color',[0.1 0.1 0.1], 'LineWidth',1.5, ...
+    'DisplayName','Regression');
 
-% 1:1 reference line
-plot([0 max(Ers_g)*1.05], [0 max(Ers_g)*1.05], '--', ...
-    'Color',[0.6 0.6 0.6], 'LineWidth',1.1);
+x_ref = [0, 0.8*max(Ers_g)];
+h_ref = plot(x_ref, x_ref, '-', 'Color',[0.8 0 0], 'LineWidth',1.1, ...
+    'DisplayName','1:1');
 
 lake_markers = {'o','s','^','d','v','p','h','>','<','x'};
 lake_colors  = lines(length(lake_names_v));
@@ -87,7 +84,9 @@ ylabel('$E_o$ (Observed) [g m$^{-2}$ yr$^{-1}$]', ...
 xlabel('$E_s$ (Modelled) [g m$^{-2}$ yr$^{-1}$]', ...
     'Interpreter','latex','FontSize',11);
 
-lg = legend(h_pts, lake_names_v, 'Location','northwest','Box','off');
+lg = legend([h_ci; h_reg; h_ref; h_pts], ...
+    [{'90% CI'}, {'Regression'}, {'1:1'}, lake_names_v], ...
+    'Location','northwest','Box','off');
 lg.ItemTokenSize = [10 10];
 lg.FontSize      = 9.5;
 lg.TextColor     = [0 0 0];
@@ -107,10 +106,9 @@ title(sprintf('Modelled vs observed (k=%d, r=%d px)', ...
 %% ---- Figure 2: Coefficient values with 90% CI -------------------------
 
 coef_vals  = [c0(k_best,j_best); D(k_best,j_best); K(k_best,j_best)];
-coef_ci    = Conf{k_best, j_best};   % 3×2 [lower, upper]
+coef_ci    = Conf{k_best, j_best};
 coef_names = {'c_0','D','K'};
 
-% Order for display: D, K, c0
 plot_order = [2, 3, 1];
 
 err_low  = coef_vals(plot_order) - coef_ci(plot_order, 1);
@@ -141,7 +139,7 @@ for ii = 1:3
     grid on;
 
     ax2 = gca;
-    if plot_order(ii) == 1   % c0
+    if plot_order(ii) == 1
         ax2.YAxis.Exponent = 0;
         ytickformat('%.4f');
     else
