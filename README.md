@@ -68,7 +68,7 @@ and a spherical cap (Eqs. 1 to 3):
 V = \frac{1}{3}\left( A_l h + \frac{1}{3} A_l h + \frac{1}{3} \pi h^2 (3R - h) \right)
 ```
 
-The uncertainty of *E_s* combines the spread of the three volumes, the
+The uncertainty of *E*<sub>s</sub> combines the spread of the three volumes, the
 radiocarbon age and the sediment density (Eq. 7).
 
 ### 2. Erosion rate from topography
@@ -77,7 +77,7 @@ The sum of channel (advective) and hillslope (diffusive) erosion over all
 *B* pixels of the catchment (Eq. 8):
 
 ```math
-E_m = \frac{\rho_c \Delta x^2}{A_c}\left(K \sum_{i=1}^{B} A_i^m S_i^n - D \sum_{i=1}^{B} \nabla^2 Z_i\right) + C
+E_m = \frac{\rho_c \Delta x^2}{A_c}\left(K \sum_{i=1}^{B} A_i^m \, S_i^n - D \sum_{i=1}^{B} \nabla^2 Z_i\right) + C
 ```
 
 The exponents are fixed at *m* = 0.45 and *n* = 1. The DEM is smoothed with disk
@@ -87,8 +87,8 @@ difference).
 
 ### 3. Fit
 
-*K*, *D* and *C* are found by linear regression of *E_s* on the two sums, using
-all lakes of a cluster and weights of 1/σ², where σ is the uncertainty of *E_s*.
+*K*, *D* and *C* are found by linear regression of *E*<sub>s</sub> on the two sums, using
+all lakes of a cluster and weights of 1/σ², where σ is the uncertainty of *E*<sub>s</sub>.
 A second model fits *D* only. The topography is the present one; the code does
 not simulate how it changes with time.
 
@@ -96,12 +96,12 @@ not simulate how it changes with time.
 
 | Symbol | Meaning | Unit |
 |--------|---------|------|
-| *E_s*, *E_m* | erosion rate from sediment and from the model | g/m²/yr |
-| *V*, *ρ_s* | volume and mineral density of the lake sediment | m³, g/m³ |
+| *E*<sub>s</sub>, *E*<sub>m</sub> | erosion rate from sediment and from the model | g/m²/yr |
+| *V*, *ρ*<sub>s</sub> | volume and mineral density of the lake sediment | m³, g/m³ |
 | *h*, *Δt* | thickness and age of the dated sediment | m, yr |
-| *A_l*, *A_c* | lake area, catchment area without the lake | m² |
+| *A*<sub>l</sub>, *A*<sub>c</sub> | lake area, catchment area without the lake | m² |
 | *R* | radius of the sphere of the spherical cap | m |
-| *ρ_c*, *Δx* | soil density, pixel size | g/m³, m |
+| *ρ*<sub>c</sub>, *Δx* | soil density, pixel size | g/m³, m |
 | *A*, *S*, *∇²Z* | drainage area, slope and curvature of a pixel | m², m/m, 1/m |
 | *K* | channel erodibility | m^(1-2m)/yr |
 | *D* | soil diffusivity | m²/yr |
