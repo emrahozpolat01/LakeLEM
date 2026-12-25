@@ -1,3 +1,6 @@
+% LakeLEM: comparison of the two lake clusters
+% Emrah Özpolat and Eitan Shelef
+%
 % Run both lake clusters and compare K, C and D between discontinuous (Delta
 % Junction, DJC) and continuous (Toolik, TC) permafrost.
 

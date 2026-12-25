@@ -1,4 +1,6 @@
-% Toolik lake cluster (TC), continuous permafrost
+% LakeLEM: Toolik lake cluster (TC), continuous permafrost
+% Emrah Özpolat and Eitan Shelef
+%
 % Constrains K and D of the erosion model (Eq. 8 of Ozpolat et al., 2026,
 % Earth's Future) with erosion rates from lake sediment.
 % Needs TopoToolbox 2 and the Image Processing and Statistics toolboxes.

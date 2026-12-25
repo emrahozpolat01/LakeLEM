@@ -2,6 +2,9 @@
 
 Constraining landscape evolution model parameters with lake sediment.
 
+**Emrah Özpolat and Eitan Shelef**<br>
+Department of Geology and Environmental Science, University of Pittsburgh
+
 MATLAB code for Özpolat et al. (2026), Enhanced erosion across a transition
 from continuous to discontinuous permafrost in Alaska, *Earth's Future*, 14,
 e2025EF007889. https://doi.org/10.1029/2025EF007889
