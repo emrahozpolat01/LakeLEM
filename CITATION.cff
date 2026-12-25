@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper and the software."
+title: "LakeLEM (formerly alaska-diffusion-advection-erosion-code)"
+type: software
+license: MIT
+doi: 10.5281/zenodo.21120669
+repository-code: "https://github.com/emrahozpolat01/LakeLEM"
+authors:
+  - family-names: "Özpolat"
+    given-names: "Emrah"
+  - family-names: "Shelef"
+    given-names: "Eitan"
+preferred-citation:
+  type: article
+  title: "Enhanced Erosion Across a Transition From Continuous to Discontinuous Permafrost in Alaska"
+  journal: "Earth's Future"
+  year: 2026
+  volume: 14
+  start: "e2025EF007889"
+  doi: 10.1029/2025EF007889
+  authors:
+    - family-names: "Özpolat"
+      given-names: "Emrah"
+    - family-names: "Shelef"
+      given-names: "Eitan"
+    - family-names: "Abbott"
+      given-names: "Mark"
+    - family-names: "Mark"
+      given-names: "Sam"
+    - family-names: "Mishra"
+      given-names: "Umakant"
+    - family-names: "Wondolowski"
+      given-names: "Nick"
+    - family-names: "Finney"
+      given-names: "Bruce P."
