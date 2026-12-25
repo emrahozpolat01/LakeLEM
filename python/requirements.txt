@@ -3,5 +3,7 @@ scipy
 pandas
 matplotlib
 statsmodels
-rasterio
+astropy
+topotoolbox
+landlab
 pytest

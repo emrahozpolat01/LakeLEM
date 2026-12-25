@@ -3,41 +3,31 @@ matplotlib.use("Agg")       # no figure windows
 
 import numpy as np
 import pytest
+import topotoolbox as ttb
 
 import delta_junction as djc
 import toolik as tc
 from lakelem.erosion import fit_D, fit_K_D, sediment_volume
-from lakelem.flow import area_d8, area_dinf
-from lakelem.topography import curvature, gradient
+from lakelem.topography import topographic_fields
 
 
 # simple cases with known answers
 
-def test_slope_and_curvature():
-    y, x = np.mgrid[0:20, 0:20] * 5.0
-    z = 0.1 * x + 0.01 * y**2
-    assert gradient(z, 5)[5, 5] == pytest.approx(np.sqrt(0.1**2 + 0.5**2))
-    assert curvature(z, 5)[5, 5] == pytest.approx(0.02)
+def test_topography_of_a_plane():
+    # slope of 0.1 to the first row, catchment of 10 x 7 pixels
+    row = np.arange(30)
+    dem = ttb.GridObject()
+    dem.z = np.tile(100 + 0.5 * row[:, None], (1, 27)).astype("float32")
+    dem.cellsize = 5.0
+    mask = np.zeros(dem.z.shape)
+    mask[10:20, 10:17] = 2
 
-
-def test_area_on_a_plane():
-    # water flows straight to the first row
-    row = np.arange(10)
-    z = np.tile(10.0 + row[:, None], (1, 7))
-    basin = np.ones(z.shape, bool)
-    assert np.allclose(area_d8(z, basin)[:, 3], 10 - row)
-
-    # with D-infinity the outside is at 0 m, so the last row drains outside
-    assert np.allclose(area_dinf(z, basin)[1:-1, 3], 9 - row[1:-1])
-
-
-def test_d8_flows_through_a_pit():
-    # a valley along column 3 with a hole in it
-    y, x = np.mgrid[0:10, 0:7]
-    z = 1.0 + y + 3 * abs(x - 3)
-    z[5, 3] = 0.5
-    area = area_d8(z, np.ones(z.shape, bool))
-    assert area[0, 3] > area[5, 3] > area[7, 3]
+    A, G, C = topographic_fields(dem, mask, 1)
+    for slope in G:
+        assert np.allclose(slope[mask == 2], 0.1, atol=1e-4)
+    assert np.allclose(C[mask == 2], 0, atol=1e-5)
+    assert np.allclose(A[0][10:20, 13], 25 * np.arange(10, 0, -1))
+    assert np.all(np.isnan(C[mask != 2]))
 
 
 def test_sediment_volume():
@@ -92,5 +82,5 @@ def test_K_is_not_different_from_zero():
 @pytest.mark.parametrize("site, D, D_only", [
     (tc, 0.007265, 0.008669), (djc, 0.020235, 0.017863)])
 def test_same_as_matlab(site, D, D_only):
-    assert site.mdl.params[1] == pytest.approx(D, rel=0.002)
-    assert site.mdl_D.params[0] == pytest.approx(D_only, rel=0.002)
+    assert site.mdl.params[1] == pytest.approx(D, rel=0.005)
+    assert site.mdl_D.params[0] == pytest.approx(D_only, rel=0.005)

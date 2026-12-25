@@ -1,8 +1,9 @@
 import numpy as np
-import rasterio
+import topotoolbox as ttb
+from astropy.convolution import Tophat2DKernel
+from landlab import RasterModelGrid
+from landlab.components import FlowAccumulator
 from scipy import ndimage
-
-from .flow import area_d8, area_dinf
 
 
 def load_dems(lake_names, data_dir):
@@ -10,36 +11,9 @@ def load_dems(lake_names, data_dir):
     dems = []
     masks = []
     for name in lake_names:
-        with rasterio.open(f"{data_dir}/{name}_dem.tif") as f:
-            dems.append(f.read(1))
-            dx = f.transform.a      # pixel size (m)
-        with rasterio.open(f"{data_dir}/{name}_mask.tif") as f:
-            masks.append(f.read(1))
-    return dems, masks, dx
-
-
-def disk_filter(z, radius):
-    # mean filter with a circular window, radius in pixels
-    # split each pixel in 101 x 101 to find how much of it is in the circle
-    n = 101
-    size = 2 * radius + 1
-    x = (np.arange(size * n) + 0.5) / n - size / 2
-    circle = x[:, None]**2 + x**2 <= radius**2
-    h = circle.reshape(size, n, size, n).mean(axis=(1, 3))
-    h = h / h.sum()
-
-    zf = ndimage.correlate(z.astype(float), h, mode="constant")
-    # single precision like the DEM, otherwise flat areas are not flat
-    return zf.astype("float32").astype(float)
-
-
-def gradient8(z, dx):
-    # slope to the lowest neighbor
-    straight = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]])
-    diagonal = np.array([[1, 0, 1], [0, 1, 0], [1, 0, 1]])
-    g1 = (z - ndimage.minimum_filter(z, footprint=straight)) / dx
-    g2 = (z - ndimage.minimum_filter(z, footprint=diagonal)) / (dx * np.sqrt(2))
-    return np.maximum(g1, g2)
+        dems.append(ttb.read_tif(f"{data_dir}/{name}_dem.tif"))
+        masks.append(ttb.read_tif(f"{data_dir}/{name}_mask.tif").z)
+    return dems, masks
 
 
 def arcslope(z, dx):
@@ -49,28 +23,40 @@ def arcslope(z, dx):
     return np.sqrt(gx**2 + gy**2)
 
 
-def gradient(z, dx):
-    # central differences
-    gy, gx = np.gradient(z, dx)
-    return np.sqrt(gx**2 + gy**2)
-
-
-def curvature(z, dx):
-    return ndimage.laplace(z) / dx**2
-
-
-def topographic_fields(dem, mask, dx, radius):
+def topographic_fields(dem, mask, radius):
     # area (2 methods), slope (3 methods) and curvature of one catchment
-    z = disk_filter(dem, radius)
+    dx = dem.cellsize
     basin = mask == 2
 
-    A = [area_d8(z, basin) * dx**2, area_dinf(z, basin) * dx**2]
-    G = [gradient8(z, dx), arcslope(z, dx), gradient(z, dx)]
-    C = curvature(z, dx)
+    # smooth the DEM with a disk filter, radius in pixels
+    h = Tophat2DKernel(radius, mode="oversample").array
+    z = ndimage.correlate(dem.z.astype(float), h / h.sum(), mode="constant")
+    dem_f = dem.duplicate_with_new_data(z.astype("float32"))
+
+    # slope
+    g8 = dem_f.gradient8().z
+    ga = arcslope(z, dx)
+    gy, gx = np.gradient(z, dx)
+    G = [g8, ga, np.sqrt(gx**2 + gy**2)]
+
+    C = ndimage.laplace(z) / dx**2
+
+    # area by D8
+    dem_b = dem_f.duplicate_with_new_data(np.where(basin, dem_f.z, np.nan))
+    A8 = ttb.FlowObject(dem_b).flow_accumulation().z * dx**2
+
+    # area by D-infinity, outside of the catchment is 0 m
+    grid = RasterModelGrid(z.shape, xy_spacing=dx)
+    grid.add_field("topographic__elevation", np.where(basin, z, 0).flatten(), at="node")
+    grid.status_at_node[~basin.flatten()] = grid.BC_NODE_IS_FIXED_VALUE
+    FlowAccumulator(grid, flow_director="FlowDirectorDINF").run_one_step()
+    Adinf = grid.at_node["drainage_area"].reshape(z.shape)
+
+    A = [A8, Adinf]
 
     # remove outside of the catchment
-    for grid in A + G + [C]:
-        grid[~basin] = np.nan
+    for field in A + G + [C]:
+        field[~basin] = np.nan
     return A, G, C
 
 

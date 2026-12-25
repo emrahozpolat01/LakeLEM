@@ -32,7 +32,8 @@ rho_soil = 1.76                                         # soil density (g/cm3)
 
 #%% Lake and catchment area
 
-dems, masks, dx = load_dems(lake_names, data_dir)
+dems, masks = load_dems(lake_names, data_dir)
+dx = dems[0].cellsize       # 5 m
 lake_a = np.array([np.sum(mask == 1) for mask in masks]) * dx**2
 basin_a = np.array([np.sum(mask == 2) for mask in masks]) * dx**2
 
@@ -56,7 +57,7 @@ sumAmsn = np.zeros((len(lake_names), len(radius_m), 6))
 sumC = np.zeros((len(lake_names), len(radius_m)))
 for i in range(len(lake_names)):
     for j, radius in enumerate(radius_m):
-        A, G, C = topographic_fields(dems[i], masks[i], dx, radius)
+        A, G, C = topographic_fields(dems[i], masks[i], radius)
         sumAmsn[i, j], sumC[i, j] = modeled_sums(A, G, C, m, n)
 
 #%% Fit K, D and C for the 6 methods (k) and all filter radii (j)
@@ -103,7 +104,7 @@ plot_model_vs_sediment(mdl_D, Em_D_sd, Es, Es_err, lake_labels,
 C0, D, K = fits[k_best, j_best].params
 E_maps = []
 for i in range(len(lake_names)):
-    A, G, C = topographic_fields(dems[i], masks[i], dx, radius_m[j_best])
+    A, G, C = topographic_fields(dems[i], masks[i], radius_m[j_best])
     area = A[k_best // 3]
     slope = G[k_best % 3]
     E = K * area**m * slope**n - D * C      # m/yr

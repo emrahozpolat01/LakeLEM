@@ -159,8 +159,10 @@ Full model, geometric sediment volumes, best of the six combinations:
 | DJC | 10 m | 0.75 / 0.75 | 0.0202 / 0.0202 |
 | DJC | 20 m | 0.77 / 0.77 | 0.0235 / 0.0236 |
 
-The Python version gives the same values. Its drainage areas differ slightly from
-TopoToolbox on flat ground, which changes *D* by less than 0.2 %.
+The Python version gives the same values. It uses the Python version of
+[TopoToolbox](https://github.com/TopoToolbox/pytopotoolbox) for D8 and
+[Landlab](https://landlab.csdms.io) for D-infinity. *D* differs from the MATLAB
+version by less than 0.3 %.
 
 ## Repository contents
 
