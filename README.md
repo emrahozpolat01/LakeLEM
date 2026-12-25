@@ -5,7 +5,7 @@ Constraining landscape evolution model parameters with lake sediment.
 **Emrah Özpolat and Eitan Shelef**<br>
 Department of Geology and Environmental Science, University of Pittsburgh
 
-MATLAB code for Özpolat et al. (2026), Enhanced erosion across a transition
+MATLAB and Python code for Özpolat et al. (2026), Enhanced erosion across a transition
 from continuous to discontinuous permafrost in Alaska, *Earth's Future*, 14,
 e2025EF007889. https://doi.org/10.1029/2025EF007889
 
@@ -64,8 +64,7 @@ accumulate and by the catchment area (Eqs. 5 and 6):
 E_s = \frac{V \rho_s}{\Delta t \cdot A_c}
 ```
 
-The shape of the sediment body is not known, so *V* is the mean of a box, a cone
-and a spherical cap (Eqs. 1 to 3):
+*V* is the mean of a box, a cone and a spherical cap (Eqs. 1 to 3):
 
 ```math
 V = \frac{1}{3}\left( A_l h + \frac{1}{3} A_l h + \frac{1}{3} \pi h^2 (3R - h) \right)
@@ -92,8 +91,7 @@ difference).
 
 *K*, *D* and *C* are found by linear regression of *E*<sub>s</sub> on the two sums, using
 all lakes of a cluster and weights of 1/σ², where σ is the uncertainty of *E*<sub>s</sub>.
-A second model fits *D* only. The topography is the present one; the code does
-not simulate how it changes with time.
+A second model fits *D* only.
 
 ### Symbols
 
@@ -110,25 +108,31 @@ not simulate how it changes with time.
 | *D* | soil diffusivity | m²/yr |
 | *C* | sources and sinks not in the model | g/m²/yr |
 
-## Requirements
-
-- MATLAB R2022a or later (tested with R2024b on macOS)
-- [TopoToolbox v2](https://github.com/wschwanghart/topotoolbox) on the MATLAB path
-- Image Processing Toolbox
-- Statistics and Machine Learning Toolbox
-
 ## Usage
 
-From the repository folder, in MATLAB:
+The code is available in Python and in MATLAB. Both use the same data and the
+same method. The paper used the MATLAB version. The data are included and no
+paths need editing. Figures are shown on the screen and are not saved.
 
-```matlab
-compare_clusters                  % both clusters and a figure of K, C and D
-run('TC/Toolik_main.m')           % Toolik Cluster only
-run('DJC/DeltaJunction_main.m')   % Delta Junction Cluster only
+**Python** (tested with 3.13)
+
+```
+cd python
+pip install -r requirements.txt
+python compare_clusters.py      # both clusters and a figure of K, C and D
+python toolik.py                # Toolik Cluster only
+python delta_junction.py        # Delta Junction Cluster only
 ```
 
-Each script takes less than a minute. The data are included and no paths need
-editing. Figures open in MATLAB windows and are not saved.
+**MATLAB** (R2022a or later, with
+[TopoToolbox v2](https://github.com/wschwanghart/topotoolbox), Image Processing
+Toolbox, and Statistics and Machine Learning Toolbox)
+
+```matlab
+compare_clusters
+run('TC/Toolik_main.m')
+run('DJC/DeltaJunction_main.m')
+```
 
 The figures use the 10 m filter radius that the paper applies to both
 clusters; the local erosion maps use the best-fit radius (25 m in DJC). In the
@@ -136,13 +140,13 @@ plots of modeled against sediment-based rates, vertical bars are the
 uncertainty of the sediment-based rate. Horizontal bars are the standard
 deviation of the modeled rate over all method combinations and filter radii.
 
-To use another site, copy one of the folders and edit its
-`buildSiteParams_*.m` and the lake names in its main script.
+To use another site, copy the script of one cluster and change the lake names and
+the core data. In MATLAB, the core data are in `buildSiteParams_*.m`.
 
 ## Tests
 
-`runtests('tests')` checks the calculations and compares the results with
-Tables 1 and 2 of the paper.
+`pytest` in the `python` folder and `runtests('tests')` in MATLAB check the
+calculations and compare the results with Tables 1 and 2 of the paper.
 
 ## Reproducing the paper
 
@@ -155,25 +159,19 @@ Full model, geometric sediment volumes, best of the six combinations:
 | DJC | 10 m | 0.75 / 0.75 | 0.0202 / 0.0202 |
 | DJC | 20 m | 0.77 / 0.77 | 0.0235 / 0.0236 |
 
+The Python version gives the same values. Its drainage areas differ slightly from
+TopoToolbox on flat ground, which changes *D* by less than 0.2 %.
+
 ## Repository contents
 
 | Path | Description |
 |------|-------------|
-| `compare_clusters.m` | Runs both clusters and compares the parameters |
-| `TC/Toolik_main.m`, `DJC/DeltaJunction_main.m` | Main scripts |
-| `TC/buildSiteParams_Toolik.m`, `DJC/buildSiteParams_DeltaJunction.m` | Core depths, ages, densities |
-| `*_frame.mat`, `*_binary.mat` | DEMs and lake/catchment masks |
+| `TC/`, `DJC/` | Data of the two clusters and the MATLAB main scripts |
+| `*_dem.tif`, `*_mask.tif` | DEMs and masks (1 = lake, 2 = catchment) |
+| `*_frame.mat`, `*_binary.mat` | The same DEMs and masks for MATLAB |
 | `*_lake_sediment.csv` | Loss-on-ignition data from the cores |
-| `src/loadDEMsAndBinaries.m` | Loads DEMs and masks |
-| `src/computeTopographicFields.m` | Drainage area, slope, curvature |
-| `src/computeModeledSums.m`, `src/getModeledSumAmsnC.m` | Catchment sums of the model terms |
-| `src/computeErosionRates.m` | Erosion rates from sediment cores |
-| `src/fitErosionModel.m`, `src/fitErosionModel_Donly.m` | Weighted regressions |
-| `src/plotResults.m`, `src/plotResults_Donly.m`, `src/plotModelVsObserved.m` | Figures of one cluster |
-| `src/plotClusterComparison.m` | Figure that compares the clusters |
-| `src/newFigure.m` | Common figure style |
-| `src/computeLocalErosionMaps.m` | Pixel-scale erosion maps |
-| `tests/` | Automated tests |
+| `python/` | Python version: main scripts, functions in `lakelem/`, and tests |
+| `src/`, `tests/`, `compare_clusters.m` | MATLAB functions, tests, and comparison of the clusters |
 
 ## Data
 

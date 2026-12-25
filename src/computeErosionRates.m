@@ -37,8 +37,7 @@ end
 rho = rho * 1e6;         % g/m3
 rho_sd = rho_sd * 1e6;
 
-% The shape of the sediment body is not known. Use the mean of a prism, a cone
-% and a spherical cap, and their spread as the uncertainty.
+% mean volume of a prism, a cone and a spherical cap
 h = p.d_b / 100;
 r = sqrt(lake_a / pi);
 prism = lake_a .* h;

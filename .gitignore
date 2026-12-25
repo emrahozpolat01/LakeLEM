@@ -1,3 +1,5 @@
 .DS_Store
 *.asv
 *.m~
+__pycache__/
+.pytest_cache/
