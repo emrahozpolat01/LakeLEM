@@ -157,7 +157,7 @@ Full model, geometric sediment volumes, best of the six combinations:
 | TC  | 5 m  | 0.93 / 0.93 | 0.0072 / 0.0072 |
 | TC  | 10 m | 0.91 / 0.91 | 0.0073 / 0.0073 |
 | DJC | 10 m | 0.75 / 0.75 | 0.0202 / 0.0202 |
-| DJC | 20 m | 0.77 / 0.77 | 0.0235 / 0.0236 |
+| DJC | 20 m | 0.77 / 0.77 | 0.0235 / 0.0235 |
 
 The Python version gives the same values. It uses the Python version of
 [TopoToolbox](https://github.com/TopoToolbox/pytopotoolbox) for D8 and
